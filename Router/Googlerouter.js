@@ -68,9 +68,14 @@ app.post("/google-login", async (req, res) => {
         // --------------------------------
 
         if (!user) {
-
+            const lastuser = await Loginmodel.findOne().sort({ id: -1 })
+            // console.log("lastuser", lastuser)
+            const ids = lastuser ? lastuser.id + 1 : 1
+            // console.log(ids)
             user = new Loginmodel({
-
+                 
+                id:ids,
+                
                 googleId: sub,
 
                 firstname: given_name || "",
@@ -144,7 +149,7 @@ app.post("/google-login", async (req, res) => {
             token: jwtToken,
 
             user: {
-
+                
                 id: user._id,
 
                 firstname: user.firstname,

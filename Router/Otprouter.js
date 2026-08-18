@@ -97,7 +97,7 @@ app.post("/send-otp", async (req, res) => {
             await transporter.sendMail({
                 to: email,
                 subject: "OTP Verification",
-                text: `Your OTP is ${otp}. It expires in 30 seconds.`
+                text: `Your OTP is ${otp}. It expires in 2 minutes.`
             });
             return res.json({
                 success: true,
@@ -112,9 +112,9 @@ app.post("/send-otp", async (req, res) => {
 
             try {
                 await client.messages.create({
-                    body: `Your OTP is ${otp}`,
+                    body: `Your OTP is ${otp}. It expires in 2 minutes.`,
                     from: fromNumber,
-                    to: "+91" + mobilenumber
+                    to: `+91${mobilenumber}`
                 });
 
                 return res.json({
@@ -139,7 +139,7 @@ app.post("/send-otp", async (req, res) => {
                 await client.messages.create({
                     body: `Your OTP is ${otp}. It expires in 2 minutes.`,
                     from: fromWhatsApp,
-                    to: `whatsapp:+91${whatsappnumber}`
+                    to: `whatsapp:+91${mobilenumber}`
                 });
 
                 return res.json({
@@ -172,10 +172,10 @@ app.post("/verify-otp", async (req, res) => {
 
     try {
         const { email, mobilenumber, otp, type } = req.body;
-        console.log("uyuivyuiy", type, otp,mobilenumber)
+        console.log("verify:", email, type)
 
         const query = type === "email" ? { email } : { mobilenumber };
-        console.log("Query:-",query)
+        console.log("Query:-", query)
 
         const user = await otpmodel.findOne(
             query.email

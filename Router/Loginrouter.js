@@ -16,8 +16,18 @@ UserRouter.post('/register', async (req, res) => {
 
             return res.send({ success: false, message: "Login not successful" })
         }
+        const existingUser = await loginmodel.findOne({email});
+
+        if (existingUser) {
+            return res.status(400).json({
+                success: false,
+                message: "Email already registered"
+            });
+        }
         const lastuser = await loginmodel.findOne().sort({ id: -1 })
+        // console.log("lastuser",lastuser)
         const ids = lastuser ? lastuser.id + 1 : 1
+        // console.log(ids)
 
         const hashedPassword = await bcrypt.hash(req.body.password, 10);
 
